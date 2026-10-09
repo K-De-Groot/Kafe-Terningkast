@@ -1,0 +1,33 @@
+# .NET build output
+bin/
+obj/
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+
+# User-specific settings
+*.user
+*.suo
+*.userosscache
+
+# Test results and coverage
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# Temporary files
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+
+# Local configuration and secrets
+.env
+.env.*
+appsettings.Development.local.json
