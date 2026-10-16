@@ -1,0 +1,81 @@
+﻿@using KafeTerningkast.Models
+@using KafeTerningkast.Components
+@page "/games"
+@rendermode InteractiveServer
+
+<PageTitle>Game Library</PageTitle>
+
+<h1>Game Library</h1>
+
+<input @bind:event="oninput" @bind="searchText" type="text" placeholder="Search for a game" />
+
+<select @bind="numberOfPlayers">
+    <option>All Players</option>
+    <option>1</option>
+    <option>2</option>
+    <option>3</option>
+    <option>4</option>
+    <option>5</option>
+    <option>6</option>
+    <option>7</option>
+    <option>8</option>
+    <option>9</option>
+    <option>10</option>
+</select>
+
+<button @onclick="SelectRandomGame">Roll the Dice</button>
+
+<p> </p>
+<p>Games found: @FilterGames().Count()</p>
+
+@if (FilterGames().Any())
+{
+    @foreach (var game in FilterGames())
+    {
+        <GameCard BoardGameCard="game" IsSelected ="selectedGame?.Id == game.Id" />
+    }
+}
+else 
+{
+    <p>No games found.</p>
+}
+
+@code
+{
+    private GameCollection boardGames = new GameCollection();
+    
+    private string searchText = "";
+    
+    private string numberOfPlayers = "All Players";
+
+    private BoardGame? selectedGame = null;
+
+    private void SelectRandomGame()
+    {
+        var availableGames = FilterGames().ToList();
+
+        if (availableGames.Any())
+        {
+            int randomIndex = Random.Shared.Next(availableGames.Count);
+            var randomGame = availableGames[randomIndex];
+
+            selectedGame = randomGame;
+        }
+    }
+
+    private IEnumerable<BoardGame> FilterGames()
+    {
+        var matchingGames = boardGames.BoardGames.Where(game => game.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase));
+
+        if (int.TryParse(numberOfPlayers, out int intPlayers))
+        {
+            var suitablePlayers = matchingGames.Where(
+                game => intPlayers >= game.MinPlayers && 
+                        intPlayers <= game.MaxPlayers);
+            
+            return suitablePlayers;
+        }
+
+        return matchingGames;
+    }
+}
