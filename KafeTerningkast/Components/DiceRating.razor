@@ -1,0 +1,20 @@
+@foreach (var dieRoll in Enumerable.Range(1, 6))
+{
+    <button @onclick="() => HandleRatingClick(dieRoll)" class="@(Value == dieRoll ? "selected" : "")">
+        @dieRoll</button>
+}
+
+@code
+{
+    [Parameter] public int Value { get; set; }
+    [Parameter] public EventCallback<int> ValueChanged { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    
+    private async Task HandleRatingClick(int dieRoll)
+    {
+        if (!ReadOnly)
+        {
+            await ValueChanged.InvokeAsync(dieRoll);
+        }
+    }
+}

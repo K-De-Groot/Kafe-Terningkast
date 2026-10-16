@@ -1,0 +1,17 @@
+﻿@using KafeTerningkast.Models
+
+@code
+{
+    [Parameter] public BoardGame BoardGameCard { get; set; } = null!;
+    [Parameter] public bool IsSelected { get; set; }
+}
+
+<div class="game @(IsSelected ? "selected" : "")">
+    <p>Name: @BoardGameCard.Name</p>
+    <p>Minimum number of players: @BoardGameCard.MinPlayers</p>
+    <p>Maximum number of players: @BoardGameCard.MaxPlayers</p>
+    <p>Play time in minutes: @BoardGameCard.PlayTimeMinutes</p>
+    <p>Category: @BoardGameCard.Category</p>
+    <p>Rating: <DiceRating Value ="BoardGameCard.Rating" ReadOnly="true" /></p>
+    <p>Description: @BoardGameCard.Description</p>
+</div>
