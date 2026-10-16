@@ -1,5 +1,6 @@
 @using KafeTerningkast.Models
 @page "/games/{Id:int}"
+@rendermode InteractiveServer
 
 
 @if (selectedGame is null)
@@ -9,13 +10,14 @@
 }
 else 
 {
+    <p>Game ID: @selectedGame.Id</p>
     <p>Name: @selectedGame.Name</p>
     <p>Category: @selectedGame.Category</p>
     <p>Minimum players: @selectedGame.MinPlayers</p>
     <p>Maximum players: @selectedGame.MaxPlayers</p>
-    <p>Play time: @selectedGame.PlayTimeMinutes</p>
+    <p>Play time (minutes): @selectedGame.PlayTimeMinutes</p>
     <p>Description: @selectedGame.Description</p>
-    <p>Rating: @selectedGame.Rating</p>
+    <p>Rating: <DiceRating @bind-Value="selectedGame.Rating" ReadOnly="false"/></p>
 }
 
 @code
