@@ -1,0 +1,36 @@
+@using KafeTerningkast.Models
+@page "/games/{Id:int}"
+@rendermode InteractiveServer
+
+
+@if (selectedGame is null)
+{
+    <p>Game not found</p>
+    <a href="/games">Back to game library</a>
+}
+else 
+{
+    <p>Game ID: @selectedGame.Id</p>
+    <p>Name: @selectedGame.Name</p>
+    <p>Category: @selectedGame.Category</p>
+    <p>Minimum players: @selectedGame.MinPlayers</p>
+    <p>Maximum players: @selectedGame.MaxPlayers</p>
+    <p>Play time (minutes): @selectedGame.PlayTimeMinutes</p>
+    <p>Description: @selectedGame.Description</p>
+    <p>Rating: <DiceRating @bind-Value="selectedGame.Rating" ReadOnly="false"/></p>
+}
+
+@code
+{
+    [Parameter] public int Id { get; set; }
+    
+    private GameCollection boardGames = new GameCollection();
+    
+    private BoardGame? selectedGame = null;
+
+    protected override void OnParametersSet()
+    {
+        selectedGame = boardGames.BoardGames.FirstOrDefault(game => game.Id == Id);
+    }
+
+}
