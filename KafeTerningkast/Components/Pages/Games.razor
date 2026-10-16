@@ -26,6 +26,12 @@
 <button @onclick="SelectRandomGame">Roll the Dice</button>
 
 <p> </p>
+
+@if (!string.IsNullOrEmpty(confirmationMessage))
+{
+    <p>@confirmationMessage</p>
+}
+
 <p>Games found: @FilterGames().Count()</p>
 
 @if (FilterGames().Any())
@@ -38,15 +44,6 @@
 else 
 {
     <p>No games found.</p>
-}
-
-@if (!string.IsNullOrEmpty(confirmationMessage))
-{
-    <p>@confirmationMessage</p>
-}
-else
-{
-    <p> </p>
 }
 
 @code
