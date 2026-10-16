@@ -5,11 +5,12 @@
     [Parameter] public BoardGame BoardGameCard { get; set; } = null!;
     [Parameter] public bool IsSelected { get; set; }
     [Parameter] public EventCallback<BoardGame> OnAddToGameNight { get; set; }
-    
+
     private async Task HandleAddToGameNight()
     {
         await OnAddToGameNight.InvokeAsync(BoardGameCard);
     }
+
 }
 
 <div class="game @(IsSelected ? "selected" : "")">
