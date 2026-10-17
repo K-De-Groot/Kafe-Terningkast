@@ -10,7 +10,6 @@
     {
         await OnAddToGameNight.InvokeAsync(BoardGameCard);
     }
-
 }
 
 <div class="game @(IsSelected ? "selected" : "")">
@@ -22,5 +21,6 @@
     <p>Rating: <DiceRating Value ="BoardGameCard.Rating" ReadOnly="true" /></p>
     <p>Description: @BoardGameCard.Description</p>
     
+    <a href="@($"/games/{BoardGameCard.Id}")">View Game</a>
     <button @onclick="HandleAddToGameNight">Add to Game Night</button>
 </div>
