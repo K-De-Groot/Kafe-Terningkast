@@ -6,6 +6,10 @@
      border-radius: 10px;
     }
 
+.game a {
+    margin-right: 12px;
+}
+
 .selected {
     border: 3px solid #2563EB;
     background-color: #BFDBFE;

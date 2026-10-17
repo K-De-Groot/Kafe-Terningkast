@@ -38,10 +38,12 @@
 
 @if (FilterGames().Any())
 {
+    <div class="game-grid" >
     @foreach (var game in FilterGames())
     {
         <GameCard BoardGameCard="game" IsInGameNight="GameNight.ContainsGame(game.Id)" OnAddToGameNight="HandleAddToGameNight" OnRemoveFromGameNight="HandleRemoveFromGameNight" IsSelected ="selectedGame?.Id == game.Id" />
     }
+    </div>
 }
 else 
 {
@@ -51,9 +53,9 @@ else
 @code
 {
     private GameCollection boardGames = new GameCollection();
-    
+
     private string searchText = "";
-    
+
     private string numberOfPlayers = "All Players";
 
     private BoardGame? selectedGame = null;
@@ -77,10 +79,9 @@ else
 
         if (int.TryParse(numberOfPlayers, out int intPlayers))
         {
-            var suitablePlayers = matchingGames.Where(
-                game => intPlayers >= game.MinPlayers && 
-                        intPlayers <= game.MaxPlayers);
-            
+            var suitablePlayers = matchingGames.Where(game => intPlayers >= game.MinPlayers &&
+                                                              intPlayers <= game.MaxPlayers);
+
             return suitablePlayers;
         }
 
@@ -91,15 +92,15 @@ else
 
     private void HandleAddToGameNight(BoardGame boardGame)
     {
-        GameNight.AddGame(boardGame); 
+        GameNight.AddGame(boardGame);
         confirmationMessage = $"{boardGame.Name} has been added to your game night!";
-        
+
     }
-    
+
     private void HandleRemoveFromGameNight(BoardGame boardGame)
     {
-        GameNight.RemoveGame(boardGame.Id); 
+        GameNight.RemoveGame(boardGame.Id);
         confirmationMessage = $"{boardGame.Name} has been removed from your game night!";
-        
+
     }
 }

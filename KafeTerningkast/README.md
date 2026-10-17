@@ -22,8 +22,8 @@ Game in the Game Library and be taken to the page with the individual game's det
 game's rating, so that they can give the game their own rating. The rating changes immediately on the page, but it 
 is not saved permanently yet. When games are viewed in the game library, they cannot be changed as that is Read Only. 
 
-I have added an Add to Game Night button so when customers click on it, it displays a confirmation message saying that 
-the game has been added to their collection, but does not add the game to the collection yet.
+I have added an Add to/Remove from Game Night button so when customers click on it, it adds/removes the game, and it 
+displays a confirmation message saying that the game has been added to/removed from their collection.
 
 ## How to Build and Run
 Application uses .NET 10 so .NET 10 SDK must be installed to build the application.
@@ -47,16 +47,19 @@ displayed. Its responsibilities include:
 - Remembering which game was randomly selected.
 - `confirmationMessage` string field that stores the confirmation text.
 - `HandleAddToGameNight` is a method that receives a `BoardGame` from `GameCard` and updates `confirmationMessage`.
+- Handles adding and removing selections through `GameNightState`
 
 ### `GameCard.razor`
 `GameCard.razor` is a reusable Blazor component which displays an individual game, raises an event and provides 
-navigation. It receives three parameters from `Games.razor`:
+navigation. It receives five parameters from `Games.razor`:
 
-| Parameter          | Purpose                                                                                                                                                                      |
-|--------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `BoardGameCard`    | The `BoardGame` object whose information should be displayed.                                                                                                                |
-| `IsSelected`       | A boolean indicating whether the game was randomly selected. When `IsSelected` is true, the component applies the selected CSS class, giving the game its blue highlighting. |
-| `OnAddToGameNight` | Is an `EventCallback<BoardGame>` that sends the selected game to the parent.                                                                                                 |
+| Parameter               | Purpose                                                                                                                                                                      |
+|-------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `BoardGameCard`         | The `BoardGame` object whose information should be displayed.                                                                                                                |
+| `IsSelected`            | A boolean indicating whether the game was randomly selected. When `IsSelected` is true, the component applies the selected CSS class, giving the game its blue highlighting. |
+| `OnAddToGameNight`      | Is an `EventCallback<BoardGame>` that sends the selected game to the parent.                                                                                                 |
+| `IsInGameNight`         | A boolean indicating whether the game is in My Game Night.                                                                                                                   |
+| `OnRemoveFromGameNight` | Is an `EventCallback<BoardGame>` that sends the selected game to the parent.                                                                                                 |
 
 It displays the game's name, minimum and maximum players, play time, category, rating and description.
 `GameCard.razor` does not store the full collection, decide which games match the filters or generate random 
@@ -112,6 +115,7 @@ to update the value through `@bind-Value`.
 
 ### `GameDetails.razor`
 `GameDetails.razor` is the page that customers visit when they want to see information about one particular board game.
+
 Its responsibilities include:
 - `@page "/games/{Id:int}"` – Defines the URL for an individual game. The `Id` must be an integer.
 - `[Parameter] public int Id` – Receives the game's ID from the URL. 
@@ -121,6 +125,23 @@ Its responsibilities include:
 - `DiceRating` with `@bind-Value` – Lets customers change the game's rating and immediately see the updated selection. 
 - Missing games – If no game matches the ID, displays a Game Not Found message and a link to the library. 
 - `NavigationManager` – Handles the Back to Game Library button by navigating to `/games`.
+- Allows games to be added to and removed from My Game Night.
+
+### `GameNightState.cs`
+`GameNightState.cs` contains add/remove methods, duplicate prevention, totals and change notification.
+- `BoardGames` allows other components to read the selected games without directly modifying the underlying list.
+- `AddGame()` adds a board game to the collection if its ID is not already present.
+- `RemoveGame()` removes a selected game using its ID.
+- `ContainsGame()` checks whether a game is already selected.
+- `BoardGameCount` returns the number of selected games. 
+- `TotalPlayTime` uses `Sum()` to calculate the combined playing time.
+
+The event updates the navigation menu after `AddGame()` or `RemoveGame()` has successfully changed the collection by 
+having `Changed?.Invoke()` notify the subscribed components. Then `NavMenu.razor` receives the event and schedules 
+`StateHasChanged`. This then updates the navigation count without refreshing the page.
+
+`NavMenu.razor` uses `IDisposable` to unsubscribe from `Changed` when the component is removed. My `Changed` event only 
+fires when a game is actually added or removed, not when someone attempts to add a duplicate.
 
 ### Navigation Components
 #### `NavMenu.razor`
@@ -128,10 +149,11 @@ The purpose of `NavMenu.razor` is the navigation around the application. It cont
 My Game Night. Rather than using ordinary HTML links, it uses `NavLink` and it uses `NavLinkMatch.All` for Home so that 
 it only highlights on the homepage. Using the active CSS class, it automatically highlights the active page.
 
+It displays a live count and uses the `Changed` event `StateHasChanged` and `IDisposable`.
+
 #### `GameNight.razor`
 `GameNight.razor`'s purpose is the My Game Night page of the Blazor web application. It uses the route `/game-night` 
-and it currently displays the My Game Night heading. It acts as a placeholder until the functionality is implemented in 
-task 3. 
+and it displays selected games, total count, total playtime and has removal buttons. 
 
 #### `NotFound.razor`
 The purpose of `NotFound.razor` is to handle any unknown pages. When an address does not match a route, it displays a 
@@ -139,19 +161,19 @@ Page Not Found message and provides a link back to the homepage. It is used for 
 cannot match the integer ID route.
 
 ### Summary
-| File               | Type                      | Main responsibility                                                                                                                       |
-|--------------------|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
-| Games.razor        | Blazor page/component     | Manages the game library and user interactions                                                                                            |
-| GameCard.razor     | Reusable Blazor component | Displays an individual game. Also provides navigation to game details and sends an event to the parent when Add to Game Night is clicked  | 
-| BoardGame.cs       | C# model class            | Defines what information a board game contains                                                                                            |
-| GameCollection.cs  | C# data class             | Stores the collection of board games                                                                                                      | 
-| GameCard.razor.css | CSS stylesheet            | Controls the appearance of game cards                                                                                                     |
-| DiceRating.razor   | Reusable Blazor component | Displays ratings from 1–6 and notifies the parent of changes when editable.                                                               |
-| GameDetails.razor  | Blazor page/component     | Displays an individual game's details and allows its rating to be changed.                                                                |
-| NavMenu.razor      | Blazor layout component   | Provides navigation between the application's pages.                                                                                      |
-| GameNight.razor    | Blazor page/component     | Placeholder for the My Game Night functionality.                                                                                          |
-| NotFound.razor     | Blazor page/component     | Displays a message and homepage link for unknown routes.                                                                                  |
-
+| File               | Type                      | Main responsibility                                                                                                                      |
+|--------------------|---------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| Games.razor        | Blazor page/component     | Manages the game library and user interactions                                                                                           |
+| GameCard.razor     | Reusable Blazor component | Displays an individual game. Also provides navigation to game details and sends an event to the parent when Add to Game Night is clicked | 
+| BoardGame.cs       | C# model class            | Defines what information a board game contains                                                                                           |
+| GameCollection.cs  | C# data class             | Stores the collection of board games                                                                                                     | 
+| GameCard.razor.css | CSS stylesheet            | Controls the appearance of game cards                                                                                                    |
+| DiceRating.razor   | Reusable Blazor component | Displays ratings from 1–6 and notifies the parent of changes when editable.                                                              |
+| GameDetails.razor  | Blazor page/component     | Displays an individual game's details and allows its rating to be changed.                                                               |
+| NavMenu.razor      | Blazor layout component   | Provides navigation between the application's pages.                                                                                     |
+| GameNight.razor    | Blazor page/component     | Selected games, count, total playtime and removal functionality.                                                                         |
+| NotFound.razor     | Blazor page/component     | Displays a message and homepage link for unknown routes.                                                                                 |
+| GameNightState.cs  | C# state class            | Add/remove methods, duplicate prevention, totals and change notification.                                                                |
 
 ## Component Separation and Design Decisions
 ### Component Communication
@@ -160,12 +182,13 @@ cannot match the integer ID route.
 about one particular game and `IsSelected` tells the card whether it should use the blue highlighting.
 
 `GameCard.razor` displays the game and applies highlighting to a game card when selected. It does not need to know how 
-searching, filtering or random selection works. It only uses the values it receives.
+searching, filtering or random selection works. It only uses the values it receives. The parent also adds or removes 
+games through `GameNightState.cs`
 
 `GameCard.razor` uses `EventCallback<BoardGame>` to send the selected game to its parent then the parent decides what 
-happens when the event is received. `GameCard` sends the selected game to `Games.razor`, which currently displays a 
-confirmation message. We do not want the card to manage the game-night collection itself as we like to keep 
-responsibilities separate.
+happens when the event is received. `GameCard` sends the selected game to `Games.razor`, which handles the callback,
+updates the shared state and displays a confirmation message. We do not want the card to manage the game-night 
+collection itself as we like to keep responsibilities separate.
 
 `DiceRating.razor` receives the current rating through `Value`. When a customer clicks a rating, it sends the new number 
 selected through `ValueChanged`. Then, through `@bind-Value` the parent updates the rating. `DiceRating.razor` should 
@@ -199,6 +222,59 @@ displayed.
 
 The route constraint prevents any invalid ID formats from being passed to `GameDetails.razor`.
 
+### Local State vs Application State
+In my Blazor web application, I have `searchText` as a variable inside `Games.razor`. It stores the current search 
+text entered by the customer. This information does not need to be stored in a shared service because only Game 
+Library needs this information to filter games.
+
+`GameNightState` stores the customer's selected games. Unlike with `searchText`, several components need access to 
+the same selection. The game-night collection must remain available when navigating between pages. This is made 
+possible by using a scoped service for those components, to access the shared collection. The scoped service also keeps
+the selected games available within the same interactive session, rather than sharing them between all users.
+
+### State-Sharing Approaches
+Parameters and `EventCallback` work by having parents pass values to children, and then the children send 
+events back. They're useful because they are simple and clear for direct parent-child communication. However, they can 
+become complicated when passing information through several component levels.
+
+For my Blazor web application, I used a scoped `GameNightState` service for the game-night collection. Scoped state 
+service works by having multiple components access the same service using dependency injection. This is useful for this
+application because `Games.razor`, `GameDetails.razor`, `GameNight.razor` and `NavMenu.razor` all need access to 
+the selected games. Scoped state service keeps shared state in one place, survives navigation within the same circuit
+and supports change notifications. One downside, however, is that it requires service registration and careful event 
+subscription/unsubscription.
+
+I am still using `EventCallback` between `GameCard` and `Games.razor`. It is just that different approaches are needed
+for different responsibilities.
+
+### Service Lifetime – Scoped vs Singleton
+I registered `GameNightState` using `AddScoped`. The scoped service belongs to an interactive circuit when using Blazor 
+Interactive Server rendering. Different users in the application should have their own selected games. A singleton 
+service would share the same instance across users on the server. This would be unsuitable for personal game-night 
+collections.
+
+I tested the application using two browser tabs. Tab 1 contained a selected game and when I opened Tab 2, the game that 
+was selected was not there. This is expected as normally separate tabs have separate Blazor circuits. I also tested 
+navigating between pages in Tab 1, and then the selection remained available. The state however, is not permanently 
+stored, so if a browser was refreshed, it may cause the collection to reset. 
+
+### Responsive Design
+In `Games.razor.css`, a CSS grid controls how the game cards are arranged. On mobile, the default layout displays one
+column, and then on desktop the media query changes the grid to two columns at widths of 900px or greater. On wider 
+screens, the existing responsive layout uses a sidebar and on narrower screens it uses a collapsible navigation menu.
+I tested the application at approximately 375px and 1200px. This was to check that the layout and navigation were 
+usable.
+
+#### Responsive Layout Screenshots
+**MOBILE:** 
+The following images are at approximately 375px.
+![Mobile game library image 1.png](MobileGameLibraryImage1.png) 
+![Mobile game library image 2.png](MobileGameLibraryImage2.png)
+
+**DESKTOP:**
+The following image is at approximately 1200px.
+![Desktop game library.png](DesktopGameLibrary.png)
+
 ## Testing
 ### Task 1 
 | Test Case                     | Input                                                | Expected result                                                                                      | Actual result                                                     | Status |
@@ -230,10 +306,20 @@ The route constraint prevents any invalid ID formats from being passed to `GameD
 | Navigation menu and active links      | Navigate between Home, Game Library and My Game Night | The selected page opens and its menu link is highlighted | All links worked and the active page highlighting followed the page                              | Pass   |
 | NavigationManager back button         | Open `/games/1` and click Back to Game Library        | Return to `/games`                                       | Game library opened successfully                                                                 | Pass   |
 
+### Task 3
+| Test Case                        | Input                                              | Expected result                                                                                              | Actual result                                                        | Status |
+|----------------------------------|----------------------------------------------------|--------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|--------|
+| Add game from library            | Add Root and check the navigation count increases  | Count increases by 1                                                                                         | Count increased by 1, Root displayed in My Game Night                | Pass   |
+| Add/remove from details page     | Use the buttons on an individual game's page       | Game is added/removed. Button on the game's page changes what it displays based on outcome                   | Game successfully added/removed from My Game Night                   | Pass   |
+| State survives navigation        | Add games, navigate between pages and return       | Games added to My Game Night, after navigating between pages game is still in My Game Night when returned to | Game still in My Game Night after navigating through other pages     | Pass   |
+| Duplicate prevention             | Add Root, open its details and try to add it again | Count remains 1. Details page showed the game was already selected.                                          | Count remained 1. Details page showed the game was already selected. | Pass   |
+| Remove final game                | Remove the only selected game                      | Count 0, total 0 minutes, empty message                                                                      | Count 0, total 0 minutes, empty message                              | Pass   |
+| Total playtime                   | Add Root, Ticket to Ride and Hey, That's My Fish!  | 3 games, 140 minutes                                                                                         | 3 games, 140 minutes                                                 | Pass   |
+| Live navigation count            | Add and remove games without refreshing            | Games are removed/added without refreshing, updates live                                                     | Count is updated live when games are added/removed                   | Pass   |
+| Separate browser tabs            | Select a game in Tab 1, then open Tab 2            | Tab 2 has an independent collection. Only tab 1 has games in, not tab 2.                                     | Tab 1 retained the selected game, Tab 2 had an empty collection      | Pass   |
+| Responsive layout                | Test Game Library at 375px and 1200px              | One column on mobile, two columns on desktop                                                                 | One column on mobile, two columns on desktop                         | Pass   |
+
 ## Known Limitations
 
-
-mention that ratings aren't permanently saved and Add to Game Night currently only displays a confirmation.
-Both will be developed further in later tasks.
 
 ## AI Usage and Reflection
