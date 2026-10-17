@@ -1,7 +1,10 @@
 @using KafeTerningkast.Models
+@using KafeTerningkast.State
+
 @page "/games/{Id:int}"
 @rendermode InteractiveServer
 @inject NavigationManager Navigation
+@inject GameNightState GameNight
 
 
 @if (selectedGame is null)
@@ -21,6 +24,16 @@ else
     <p>Rating: <DiceRating @bind-Value="selectedGame.Rating" ReadOnly="false"/></p>
     
     <button @onclick="GoToGames">Back to Game Library</button>
+    
+    @if (GameNight.ContainsGame(selectedGame.Id))
+    {
+        <p>Already selected.</p>
+        <button @onclick="() => GameNight.RemoveGame(selectedGame.Id)">Remove from Game Night</button>
+    }
+    else
+    {
+        <button @onclick="() => GameNight.AddGame(selectedGame)">Add to Game Night</button>
+    }
 }
 
 @code
