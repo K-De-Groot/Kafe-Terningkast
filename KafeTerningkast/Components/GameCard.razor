@@ -5,10 +5,17 @@
     [Parameter] public BoardGame BoardGameCard { get; set; } = null!;
     [Parameter] public bool IsSelected { get; set; }
     [Parameter] public EventCallback<BoardGame> OnAddToGameNight { get; set; }
-
+    [Parameter] public EventCallback<BoardGame> OnRemoveFromGameNight { get; set; }
+    [Parameter] public bool IsInGameNight { get; set; }
+    
     private async Task HandleAddToGameNight()
     {
         await OnAddToGameNight.InvokeAsync(BoardGameCard);
+    }
+
+    private async Task HandleRemoveFromGameNight()
+    {
+    await OnRemoveFromGameNight.InvokeAsync(BoardGameCard);
     }
 }
 
@@ -22,5 +29,14 @@
     <p>Description: @BoardGameCard.Description</p>
     
     <a href="@($"/games/{BoardGameCard.Id}")">View Game</a>
-    <button @onclick="HandleAddToGameNight">Add to Game Night</button>
+    
+    @if (IsInGameNight)
+    {
+        <p>Already in Game Night</p>
+        <button @onclick="HandleRemoveFromGameNight">Remove from Game Night</button>
+    }
+    else
+    {
+        <button @onclick="HandleAddToGameNight">Add to Game Night</button>
+    }
 </div>

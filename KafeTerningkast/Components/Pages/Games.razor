@@ -40,7 +40,7 @@
 {
     @foreach (var game in FilterGames())
     {
-        <GameCard BoardGameCard="game" OnAddToGameNight="HandleAddToGameNight" IsSelected ="selectedGame?.Id == game.Id" />
+        <GameCard BoardGameCard="game" IsInGameNight="GameNight.ContainsGame(game.Id)" OnAddToGameNight="HandleAddToGameNight" OnRemoveFromGameNight="HandleRemoveFromGameNight" IsSelected ="selectedGame?.Id == game.Id" />
     }
 }
 else 
@@ -93,6 +93,13 @@ else
     {
         GameNight.AddGame(boardGame); 
         confirmationMessage = $"{boardGame.Name} has been added to your game night!";
+        
+    }
+    
+    private void HandleRemoveFromGameNight(BoardGame boardGame)
+    {
+        GameNight.RemoveGame(boardGame.Id); 
+        confirmationMessage = $"{boardGame.Name} has been removed from your game night!";
         
     }
 }
