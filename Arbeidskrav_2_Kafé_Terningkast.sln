@@ -2,6 +2,10 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KafeTerningkast", "KafeTerningkast\KafeTerningkast.csproj", "{E81873BD-2CE1-4BA2-8FA2-1AE86072700C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KafeTerningkast.Shared", "KafeTerningkast.Shared\KafeTerningkast.Shared.csproj", "{957B6A12-A188-4C41-8C34-937635C02C20}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KafeTerningkast.Api", "KafeTerningkast.Api\KafeTerningkast.Api.csproj", "{3FE5B252-E62F-4178-8C08-AAC21D40E2AA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -12,5 +16,13 @@ Global
 		{E81873BD-2CE1-4BA2-8FA2-1AE86072700C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E81873BD-2CE1-4BA2-8FA2-1AE86072700C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E81873BD-2CE1-4BA2-8FA2-1AE86072700C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{957B6A12-A188-4C41-8C34-937635C02C20}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{957B6A12-A188-4C41-8C34-937635C02C20}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{957B6A12-A188-4C41-8C34-937635C02C20}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{957B6A12-A188-4C41-8C34-937635C02C20}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3FE5B252-E62F-4178-8C08-AAC21D40E2AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3FE5B252-E62F-4178-8C08-AAC21D40E2AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3FE5B252-E62F-4178-8C08-AAC21D40E2AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3FE5B252-E62F-4178-8C08-AAC21D40E2AA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

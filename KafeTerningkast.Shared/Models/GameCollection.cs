@@ -1,4 +1,4 @@
-﻿namespace KafeTerningkast.Models;
+﻿namespace KafeTerningkast.Shared.Models;
 
 public class GameCollection
 {
