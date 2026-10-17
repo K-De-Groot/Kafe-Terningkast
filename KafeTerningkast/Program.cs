@@ -1,10 +1,13 @@
 using KafeTerningkast.Components;
+using KafeTerningkast.State;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddScoped<GameNightState>();
 
 var app = builder.Build();
 
