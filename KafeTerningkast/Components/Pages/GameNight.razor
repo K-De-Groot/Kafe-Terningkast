@@ -21,5 +21,6 @@ else
     @foreach(var game in GameNightState.BoardGames)
     {
         <p>Name: @game.Name</p>
+        <button @onclick="() => GameNightState.RemoveGame(game.Id)">Remove</button>
     }
 }
