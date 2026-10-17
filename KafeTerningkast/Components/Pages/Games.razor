@@ -1,5 +1,7 @@
 ﻿@using KafeTerningkast.Models
 @using KafeTerningkast.Components
+@using KafeTerningkast.State
+@inject GameNightState GameNight
 @page "/games"
 @rendermode InteractiveServer
 
@@ -89,6 +91,7 @@ else
 
     private void HandleAddToGameNight(BoardGame boardGame)
     {
+        GameNight.AddGame(boardGame); 
         confirmationMessage = $"{boardGame.Name} has been added to your game night!";
         
     }

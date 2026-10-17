@@ -1,5 +1,25 @@
+@using KafeTerningkast.Models
+@using KafeTerningkast.State
+@inject GameNightState GameNightState
+@rendermode InteractiveServer
+
 @page "/game-night"
 
 <PageTitle>Game Night</PageTitle>
 
 <h1>My Game Night</h1>
+
+<p>Game Count: @GameNightState.BoardGameCount</p>
+<p>Total Play Time: @GameNightState.TotalPlayTime minutes</p>
+
+@if (GameNightState.BoardGameCount == 0)
+{
+    <p>You have not selected any games yet.</p>
+}
+else
+{
+    @foreach(var game in GameNightState.BoardGames)
+    {
+        <p>Name: @game.Name</p>
+    }
+}
