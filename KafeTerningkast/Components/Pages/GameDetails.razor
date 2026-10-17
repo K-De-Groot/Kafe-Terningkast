@@ -1,6 +1,7 @@
 @using KafeTerningkast.Models
 @page "/games/{Id:int}"
 @rendermode InteractiveServer
+@inject NavigationManager Navigation
 
 
 @if (selectedGame is null)
@@ -18,6 +19,8 @@ else
     <p>Play time (minutes): @selectedGame.PlayTimeMinutes</p>
     <p>Description: @selectedGame.Description</p>
     <p>Rating: <DiceRating @bind-Value="selectedGame.Rating" ReadOnly="false"/></p>
+    
+    <button @onclick="GoToGames">Back to Game Library</button>
 }
 
 @code
@@ -31,6 +34,11 @@ else
     protected override void OnParametersSet()
     {
         selectedGame = boardGames.BoardGames.FirstOrDefault(game => game.Id == Id);
+    }
+    
+    private void GoToGames()
+    {
+        Navigation.NavigateTo("/games");
     }
 
 }
