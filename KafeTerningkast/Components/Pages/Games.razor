@@ -26,13 +26,19 @@
 <button @onclick="SelectRandomGame">Roll the Dice</button>
 
 <p> </p>
+
+@if (!string.IsNullOrEmpty(confirmationMessage))
+{
+    <p>@confirmationMessage</p>
+}
+
 <p>Games found: @FilterGames().Count()</p>
 
 @if (FilterGames().Any())
 {
     @foreach (var game in FilterGames())
     {
-        <GameCard BoardGameCard="game" IsSelected ="selectedGame?.Id == game.Id" />
+        <GameCard BoardGameCard="game" OnAddToGameNight="HandleAddToGameNight" IsSelected ="selectedGame?.Id == game.Id" />
     }
 }
 else 
@@ -77,5 +83,13 @@ else
         }
 
         return matchingGames;
+    }
+
+    private string confirmationMessage = "";
+
+    private void HandleAddToGameNight(BoardGame boardGame)
+    {
+        confirmationMessage = $"{boardGame.Name} has been added to your game night!";
+        
     }
 }

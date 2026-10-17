@@ -5,7 +5,7 @@
     [Parameter] public BoardGame BoardGameCard { get; set; } = null!;
     [Parameter] public bool IsSelected { get; set; }
     [Parameter] public EventCallback<BoardGame> OnAddToGameNight { get; set; }
-    
+
     private async Task HandleAddToGameNight()
     {
         await OnAddToGameNight.InvokeAsync(BoardGameCard);
@@ -21,5 +21,6 @@
     <p>Rating: <DiceRating Value ="BoardGameCard.Rating" ReadOnly="true" /></p>
     <p>Description: @BoardGameCard.Description</p>
     
+    <a href="@($"/games/{BoardGameCard.Id}")">View Game</a>
     <button @onclick="HandleAddToGameNight">Add to Game Night</button>
 </div>
