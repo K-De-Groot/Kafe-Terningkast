@@ -1,12 +1,1 @@
-﻿POST http://localhost:5218/api/games
-Content-Type: application/json
-
-{
-  "name": "Test Game",
-  "minPlayers": 2,
-  "maxPlayers": 4,
-  "playTimeMinutes": 30,
-  "category": "Family",
-  "rating": 4,
-  "description": "A game created to test the API."
-}
+﻿DELETE http://localhost:5218/api/games/13
