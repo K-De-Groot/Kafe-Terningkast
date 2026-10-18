@@ -1,5 +1,6 @@
 using KafeTerningkast.Components;
 using KafeTerningkast.State;
+using KafeTerningkast.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,11 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddScoped<GameNightState>();
+
+builder.Services.AddHttpClient<GameApiClient>(client =>
+{
+    client.BaseAddress = new Uri("http://localhost:5218/");
+});
 
 var app = builder.Build();
 

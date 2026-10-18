@@ -1,7 +1,9 @@
 ﻿@using KafeTerningkast.Components
 @using KafeTerningkast.Shared.Models
 @using KafeTerningkast.State
+@using KafeTerningkast.Services
 @inject GameNightState GameNight
+@inject GameApiClient GameApi
 @page "/games"
 @rendermode InteractiveServer
 
@@ -34,31 +36,66 @@
     <p>@confirmationMessage</p>
 }
 
-<p>Games found: @FilterGames().Count()</p>
-
-@if (FilterGames().Any())
+@if (isLoading)
 {
-    <div class="game-grid" >
-    @foreach (var game in FilterGames())
-    {
-        <GameCard BoardGameCard="game" IsInGameNight="GameNight.ContainsGame(game.Id)" OnAddToGameNight="HandleAddToGameNight" OnRemoveFromGameNight="HandleRemoveFromGameNight" IsSelected ="selectedGame?.Id == game.Id" />
-    }
-    </div>
+    <p>Loading games...</p>
 }
-else 
+else if (!string.IsNullOrEmpty(errorMessage))
 {
-    <p>No games found.</p>
+    <p>@errorMessage</p>
+}
+else if (boardGames.Count == 0)
+{
+    <p>Collection is empty.</p>
+}
+else
+{
+    <p>Games found: @FilterGames().Count()</p>
+
+    @if (FilterGames().Any())
+    {
+        <div class="game-grid" >
+            @foreach (var game in FilterGames())
+            {
+                <GameCard BoardGameCard="game" IsInGameNight="GameNight.ContainsGame(game.Id)" OnAddToGameNight="HandleAddToGameNight" OnRemoveFromGameNight="HandleRemoveFromGameNight" IsSelected ="selectedGame?.Id == game.Id" />
+            }
+        </div>
+    }
+    else 
+    {
+        <p>No games found.</p>
+    }
 }
 
 @code
 {
-    private GameCollection boardGames = new GameCollection();
+    private List<BoardGame> boardGames = new();
 
     private string searchText = "";
 
     private string numberOfPlayers = "All Players";
 
     private BoardGame? selectedGame = null;
+    
+    private bool isLoading = true;
+    
+    private string errorMessage = "";
+    
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            boardGames = await GameApi.GetGamesAsync() ?? new();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not load games.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
 
     private void SelectRandomGame()
     {
@@ -75,7 +112,7 @@ else
 
     private IEnumerable<BoardGame> FilterGames()
     {
-        var matchingGames = boardGames.BoardGames.Where(game => game.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase));
+        var matchingGames = boardGames.Where(game => game.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase));
 
         if (int.TryParse(numberOfPlayers, out int intPlayers))
         {
