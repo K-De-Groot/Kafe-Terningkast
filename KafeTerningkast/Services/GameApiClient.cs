@@ -16,4 +16,18 @@ public class GameApiClient
     {
         return await _httpClient.GetFromJsonAsync<List<BoardGame>>("api/games");
     }
+
+    public async Task<BoardGame?> GetGameByIdAsync(int id)
+    {
+        var response = await _httpClient.GetAsync($"api/games/{id}");
+
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        response.EnsureSuccessStatusCode();
+        
+        return await response.Content.ReadFromJsonAsync<BoardGame>();
+    }
 }

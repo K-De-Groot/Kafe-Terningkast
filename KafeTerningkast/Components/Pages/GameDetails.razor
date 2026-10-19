@@ -1,18 +1,27 @@
 @using KafeTerningkast.Shared.Models
 @using KafeTerningkast.State
+@using KafeTerningkast.Services
 
 @page "/games/{Id:int}"
 @rendermode InteractiveServer
 @inject NavigationManager Navigation
 @inject GameNightState GameNight
+@inject GameApiClient GameApi
 
 
-@if (selectedGame is null)
+@if (isLoading)
 {
-    <p>Game not found</p>
-    <a href="/games">Back to game library</a>
+    <p>Loading game...</p>
 }
-else 
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p>@errorMessage</p>
+}
+else if (selectedGame is null)
+{
+    <p>Game not found</p><a href="/games">Back to game library</a>
+}
+else
 {
     <p>Game ID: @selectedGame.Id</p>
     <p>Name: @selectedGame.Name</p>
@@ -38,15 +47,33 @@ else
 
 @code
 {
-    [Parameter] public int Id { get; set; }
-    
-    private GameCollection boardGames = new GameCollection();
+    [Parameter] 
+    public int Id { get; set; } 
     
     private BoardGame? selectedGame = null;
+    
+    private bool isLoading = true;
+    
+    private string errorMessage = "";
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
-        selectedGame = boardGames.BoardGames.FirstOrDefault(game => game.Id == Id);
+        selectedGame = null;
+        isLoading = true;
+        errorMessage = "";
+        
+        try 
+        {
+            selectedGame = await GameApi.GetGameByIdAsync(Id); 
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not load game.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
     
     private void GoToGames()
