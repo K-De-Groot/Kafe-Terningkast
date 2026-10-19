@@ -1,0 +1,250 @@
+﻿@page "/admin/games"
+@rendermode InteractiveServer
+@using KafeTerningkast.Shared.Models
+@using KafeTerningkast.Services
+@inject GameApiClient GameApi
+
+<PageTitle>Manage Games</PageTitle>
+
+<h1>Manage Games</h1>
+
+<EditForm Model="@newGame" OnValidSubmit="CreateGame" FormName="create-game">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="form-grid">
+        <div class="form-field">
+            <label>Name:</label>
+            <InputText @bind-Value="newGame.Name" />
+        </div>
+
+        <div class="form-field">
+            <label>Minimum Players:</label>
+            <InputNumber @bind-Value="newGame.MinPlayers" />
+        </div>
+        
+        <div class="form-field">
+            <label>Maximum Players:</label>
+            <InputNumber @bind-Value="newGame.MaxPlayers" />
+        </div>
+                
+        <div class="form-field">
+            <label>Play time in minutes:</label>
+            <InputNumber @bind-Value="newGame.PlayTimeMinutes" />
+        </div>
+                
+        <div class="form-field">
+            <label>Category:</label>
+            <InputText @bind-Value="newGame.Category" />
+        </div>
+                  
+        <div class="form-field">
+            <label>Rating:</label>
+            <InputNumber @bind-Value="newGame.Rating" />
+        </div>
+            
+        <div class="form-field description-field">
+            <label>Description:</label>
+            <InputText @bind-Value="newGame.Description" />
+        </div>
+    </div>
+        
+    <button type="submit">Create Game</button>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(createErrorMessage))
+{
+    <p>@createErrorMessage</p>
+}
+
+@if (isLoading)
+{
+    <p>Loading games...</p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p>@errorMessage</p>
+}
+else if (boardGames.Count == 0)
+{
+    <p>No games available.</p>
+}
+else
+{
+    @foreach (var game in boardGames)
+    {
+        <div class="game-grid" >
+            <p>Game ID: @game.Id</p>
+            <p>Name: @game.Name</p>
+            <p>Rating: <DiceRating Value="game.Rating" ReadOnly="true"/></p>
+        </div>
+        
+        <button type="button" @onclick="() => StartEditing(game.Id)">
+            Edit
+        </button>
+        
+        <p> </p>
+    }
+}
+
+
+@if (!string.IsNullOrEmpty(editErrorMessage))
+{
+    <p>@editErrorMessage</p>
+}
+
+@if (editingGame is not null)
+{
+    <h2>Editing: @editingGame.Name</h2>
+
+    <EditForm @key="editingGame"
+              Model="@editingGame"
+              OnValidSubmit="SaveGame"
+              FormName="edit-game">
+
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-grid">
+            <div class="form-field">
+                <label>Name:</label>
+                <InputText @bind-Value="editingGame.Name" />
+            </div>
+
+            <div class="form-field">
+                <label>Minimum Players:</label>
+                <InputNumber @bind-Value="editingGame.MinPlayers" />
+            </div>
+        
+            <div class="form-field">
+                <label>Maximum Players:</label>
+                <InputNumber @bind-Value="editingGame.MaxPlayers" />
+            </div>
+                
+            <div class="form-field">
+                <label>Play time in minutes:</label>
+                <InputNumber @bind-Value="editingGame.PlayTimeMinutes" />
+            </div>
+                
+            <div class="form-field">
+                <label>Category:</label>
+                <InputText @bind-Value="editingGame.Category" />
+            </div>
+                  
+            <div class="form-field">
+                <label>Rating:</label>
+                <InputNumber @bind-Value="editingGame.Rating" />
+            </div>
+            
+            <div class="form-field description-field">
+                <label>Description:</label>
+                <InputText @bind-Value="editingGame.Description" />
+            </div>
+        </div>
+
+        <button type="submit">Save Changes</button>
+        <button type="button" @onclick="CancelEditing">Cancel</button>
+
+    </EditForm>
+}
+
+@code
+{
+    private List<BoardGame> boardGames = new();
+
+    private bool isLoading = true;
+
+    private string errorMessage = "";
+    
+    private string createErrorMessage = "";
+    
+    private string editErrorMessage = "";
+    
+    private BoardGame? editingGame = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            boardGames = await GameApi.GetGamesAsync() ?? new();
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Could not load games.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+    
+    private BoardGame newGame = new();
+
+    private async Task CreateGame()
+    {
+        createErrorMessage = "";
+        
+        try
+        {
+            var createdGame = await GameApi.CreateGameAsync(newGame);
+            
+            if (createdGame is not null)
+            {
+                boardGames.Add(createdGame);
+                newGame = new BoardGame();
+            }
+        }
+        catch (HttpRequestException)
+        {
+            createErrorMessage = "Could not create game.";
+        }
+    }
+    
+    private async Task StartEditing(int id)
+    {
+        editErrorMessage = "";
+        editingGame = null;
+        
+        try
+        {
+            editingGame = await GameApi.GetGameByIdAsync(id);
+            
+            if (editingGame is null)
+            {
+                editErrorMessage = "Game not found.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            editErrorMessage = "Could not edit game.";
+        }
+    }
+    
+    private async Task SaveGame()
+    {
+        if (editingGame is null)
+        {
+            return;
+        }
+
+        editErrorMessage = "";
+        
+        try
+        {
+            await GameApi.UpdateGameAsync(editingGame.Id, editingGame);
+        
+            boardGames = await GameApi.GetGamesAsync() ?? new();
+
+            editingGame = null;
+        }
+        catch (HttpRequestException)
+        {
+            editErrorMessage = "Could not save changes.";
+        }
+    }
+    
+    private void CancelEditing()
+    {
+        editingGame = null;
+    }
+}

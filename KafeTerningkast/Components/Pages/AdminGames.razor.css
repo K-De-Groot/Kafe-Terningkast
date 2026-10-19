@@ -1,0 +1,34 @@
+﻿.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.form-grid ::deep input {
+    width: 100%;
+    padding: 0.6rem;
+    box-sizing: border-box;
+}
+
+@media (max-width: 650px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+button[type="submit"] {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    padding: 0.6rem 1.2rem;
+}
+
+.description-field {
+    grid-column: 1 / -1;
+}

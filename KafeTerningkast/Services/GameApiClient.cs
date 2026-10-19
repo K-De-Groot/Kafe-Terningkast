@@ -37,4 +37,20 @@ public class GameApiClient
         
         response.EnsureSuccessStatusCode();
     }
+    
+    public async Task<BoardGame?> CreateGameAsync(BoardGame game)
+    {
+        var response = await _httpClient.PostAsJsonAsync("api/games", game);
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<BoardGame>();
+    }
+
+    public async Task DeleteGameAsync(int id)
+    {
+        var response = await _httpClient.DeleteAsync($"api/games/{id}");
+        
+        response.EnsureSuccessStatusCode();
+    }
 }
