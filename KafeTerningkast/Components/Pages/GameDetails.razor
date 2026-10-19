@@ -30,7 +30,13 @@ else
     <p>Maximum players: @selectedGame.MaxPlayers</p>
     <p>Play time (minutes): @selectedGame.PlayTimeMinutes</p>
     <p>Description: @selectedGame.Description</p>
-    <p>Rating: <DiceRating @bind-Value="selectedGame.Rating" ReadOnly="false"/></p>
+    <p>Rating: <DiceRating Value ="selectedGame.Rating" 
+                           ValueChanged="HandleRatingChanged" 
+                           ReadOnly="false"/></p>
+    @if (!string.IsNullOrEmpty(ratingErrorMessage))
+    {
+        <p>@ratingErrorMessage</p>
+    }
     
     <button @onclick="GoToGames">Back to Game Library</button>
     
@@ -55,12 +61,15 @@ else
     private bool isLoading = true;
     
     private string errorMessage = "";
+    
+    private string ratingErrorMessage = "";
 
     protected override async Task OnParametersSetAsync()
     {
         selectedGame = null;
         isLoading = true;
         errorMessage = "";
+        ratingErrorMessage = "";
         
         try 
         {
@@ -79,6 +88,28 @@ else
     private void GoToGames()
     {
         Navigation.NavigateTo("/games");
+    }
+
+    private async Task HandleRatingChanged(int newRating)
+    {
+        if (selectedGame is null)
+        {
+            return;
+        }
+        
+        int previousRating = selectedGame.Rating;
+        selectedGame.Rating = newRating;
+        ratingErrorMessage = "";
+
+        try
+        {
+            await GameApi.UpdateGameAsync(selectedGame.Id, selectedGame);
+        }
+        catch (HttpRequestException)
+        {
+            selectedGame.Rating = previousRating;
+            ratingErrorMessage = "Could not save the rating.";
+        }
     }
 
 }

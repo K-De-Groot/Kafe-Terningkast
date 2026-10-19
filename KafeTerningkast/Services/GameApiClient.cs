@@ -30,4 +30,11 @@ public class GameApiClient
         
         return await response.Content.ReadFromJsonAsync<BoardGame>();
     }
+
+    public async Task UpdateGameAsync(int id, BoardGame game)
+    {
+        var response = await _httpClient.PutAsJsonAsync($"api/games/{id}", game);
+        
+        response.EnsureSuccessStatusCode();
+    }
 }
