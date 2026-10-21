@@ -466,6 +466,62 @@ A failed rating update in `GameDetails.razor` displays an error and restores the
 | `/game-night`     | `GameNight.razor`   | View selected games           |
 | `/admin/games`    | `AdminGames.razor`  | Manage the game collection    |
 
+### Component Tree
+```mermaid
+flowchart TB
+    Games["Games.razor"]
+    Card["GameCard.razor"]
+    Details["GameDetails.razor"]
+    Rating["DiceRating.razor"]
+    Layout["MainLayout.razor"]
+    Nav["NavMenu.razor"]
+    Home["Home.razor"]
+    Night["GameNight.razor"]
+    Admin["AdminGames.razor"]
+    Missing["NotFound.razor"]
+
+    Games -->|"Parameters: BoardGameCard, IsSelected, IsInGameNight"| Card
+    Card -.->|"Events: OnAddToGameNight, OnRemoveFromGameNight"| Games
+
+    Details -->|"Parameters: Value, ReadOnly=false"| Rating
+    Rating -.->|"Event: ValueChanged"| Details
+
+    Card -->|"Parameters: Value, ReadOnly=true"| Rating
+
+    Layout --> Nav
+    Layout -->|"Page content (@Body)"| Home
+    Layout --> Games
+    Layout --> Details
+    Layout --> Night
+    Layout --> Admin
+    Layout --> Missing
+
+```
+`MainLayout.razor` contains `NavMenu.razor` and displays the active page through `@Body`. The page components are not all 
+displayed simultaneously.
+
+### Data Flow – Add to Game Night
+```mermaid
+flowchart TB
+    A["User clicks Add to Game Night"]
+    B["GameCard.razor invokes EventCallback"]
+    C["Games.razor handles the callback"]
+    D["GameNightState.AddGame()"]
+    E["Game is added if not already selected"]
+    F["GameNightState invokes Changed event"]
+    G["NavMenu.razor receives notification"]
+    H["Navigation count updates"]
+    I["Games.razor displays confirmation message"]
+    
+        A --> B --> C --> D --> E
+        E --> F --> G --> H
+        C --> I
+```
+
+- GameCard.razor uses EventCallback to notify Games.razor.
+- GameNightState stores the selected games and notifies NavMenu.razor when the collection changes.
+- The action updates the current user's session state, not the REST API.
+
 ## Known Limitations
 The admin page used in my Blazor web application does not currently require authentication, meaning anyone with access 
 to the application can create, edit or delete games. This would not be the case in a real-world application. In a 
