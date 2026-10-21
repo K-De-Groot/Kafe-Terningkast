@@ -11,8 +11,4 @@
       <ProjectReference Include="..\KafeTerningkast.Shared\KafeTerningkast.Shared.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="Models\" />
-    </ItemGroup>
-
 </Project>

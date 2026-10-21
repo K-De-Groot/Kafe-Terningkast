@@ -6,6 +6,7 @@
 - [Pages and Components](#pages-and-components)
 - [Component Separation and Design Decisions](#component-separation-and-design-decisions)
 - [Testing](#testing)
+- [Task 5 - Design Documentation](#task-5---design-documentation)
 - [Known Limitations](#known-limitations)
 - [AI Usage and Reflection](#ai-usage-and-reflection)
 
@@ -115,8 +116,7 @@ It consists of 3 parameters:
 | ReadOnly     | bool                | Prevents users from changing a rating             |
 
 I have `EventCallback<int>` which sends the newly selected rating number (1-6) to the parent through `ValueChanged`.
-`DiceRating.razor` never changes its own `Value` directly. Instead, it calls `ValueChanged`. This allows the parent
-to update the value through `@bind-Value`.
+`DiceRating.razor` never changes its own `Value` directly. Instead, it calls `ValueChanged`. 
 
 ### `GameDetails.razor`
 `GameDetails.razor` is the page that customers visit when they want to see information about one particular board game.
@@ -455,6 +455,16 @@ A failed rating update in `GameDetails.razor` displays an error and restores the
 | Next Game with ID gaps          | Delete a game and use Next Game navigation                | Skip missing ID and open next existing game              | Navigation skipped deleted ID successfully                       | Pass   |
 | Missing game details            | Navigate to `/games/9999`                                 | Game Not Found message and return link                   | Game Not Found message and return link displayed                 | Pass   |
 | POST valid game                 | Send POST request with valid game information             | HTTP 201 and new game created with an ID                 | HTTP 201 returned and game added to collection                   | Pass   |
+
+## Task 5 - Design Documentation
+### Page Overview
+| Route             | Page component      | Purpose                       |
+|-------------------|---------------------|-------------------------------|
+| `/`               | `Home.razor`        | Homepage                      |
+| `/games`          | `Games.razor`       | Browse and filter board games |
+| `/games/{Id:int}` | `GameDetails.razor` | View individual game details  |
+| `/game-night`     | `GameNight.razor`   | View selected games           |
+| `/admin/games`    | `AdminGames.razor`  | Manage the game collection    |
 
 ## Known Limitations
 The admin page used in my Blazor web application does not currently require authentication, meaning anyone with access 
