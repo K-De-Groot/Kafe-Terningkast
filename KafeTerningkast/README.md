@@ -19,26 +19,30 @@ They can also search for games by name and filter games by number of players.
 
 I have implemented individual game pages in my Blazor web application. This means that customers can click on View
 Game in the Game Library and be taken to the page with the individual game's details. Customers from here can change a 
-game's rating, so that they can give the game their own rating. The rating changes immediately on the page, but it 
-is not saved permanently yet. When games are viewed in the game library, they cannot be changed as that is Read Only. 
+game's rating, so that they can give the game their own rating. The rating changes immediately on the page, and is 
+saved in the API's in-memory collection. They survive navigating away and refreshing the browser, however, they do not 
+survive restarting the API as I am not using a database. When games are viewed in the game library, they cannot be 
+changed as that is Read Only. 
 
 I have added an Add to/Remove from Game Night button so when customers click on it, it adds/removes the game, and it 
-displays a confirmation message saying that the game has been added to/removed from their collection.
+displays a confirmation message saying that the game has been added to/removed from their collection. I have also added 
+admin functionality which allows an administrator to create, edit and delete games through the REST API. 
 
 ## How to Build and Run
 Application uses .NET 10 so .NET 10 SDK must be installed to build the application.
 
 1. Open JetBrains Rider.
-2. Open the file by choosing Open/Open Project and open `Arbeidskrav_2_Kafe_Terningkast.csproj`.
+2. Open the file by choosing Open/Open Project and open `Arbeidskrav_2_Kafe_Terningkast.sln`.
 3. Build the solution in Rider by using Build -> Build Solution.
-4. Next, press the green Run button, then wait for the Blazor web app to open. 
-5. Once the application is open in the browser, navigate to /games if not already there.
+4. Start KafeTerningkast.Api on http://localhost:5218/.
+5. Start KafeTerningkast Blazor application.
+6. Open the Blazor application's browser URL and navigate to /games or /admin/games.
 
 ## Pages and Components
 ### `Games.razor`
 `Games.razor` is a Blazor page/component which manages the overall game library and decides which games should be 
 displayed. Its responsibilities include:
-- Retrieving games from `GameCollection`, which stores the games in an in-memory list, not a database or API.
+- Retrieves games through `GameApiClient`, while the API accesses the in-memory collection.
 - Managing the search text and selected player count.
 - Filtering games through `FilterGames()`.
 - Displaying the number of matching results.
@@ -48,6 +52,7 @@ displayed. Its responsibilities include:
 - `confirmationMessage` string field that stores the confirmation text.
 - `HandleAddToGameNight` is a method that receives a `BoardGame` from `GameCard` and updates `confirmationMessage`.
 - Handles adding and removing selections through `GameNightState`
+- Uses `OnInitializedAsync()` to retrieve games and displays loading, error or empty states when appropriate.
 
 ### `GameCard.razor`
 `GameCard.razor` is a reusable Blazor component which displays an individual game, raises an event and provides 
@@ -119,13 +124,15 @@ to update the value through `@bind-Value`.
 Its responsibilities include:
 - `@page "/games/{Id:int}"` – Defines the URL for an individual game. The `Id` must be an integer.
 - `[Parameter] public int Id` – Receives the game's ID from the URL. 
-- `OnParametersSet()` – Looks for the matching game when the page receives its parameters. 
-- `FirstOrDefault()` – Searches `GameCollection` for a game with the matching ID. 
+- `OnParametersSetAsync()` – To retrieve game details when the route ID changes.
+- `FirstOrDefault()` – Used when finding the next available game from the list of games returned by the API.
+- `GameApi.GetGameByIdAsync(Id)` - Retrieves the selected game from the REST API.
 - Game details – Displays the selected game's name, category, player numbers, playing time, description and rating. 
-- `DiceRating` with `@bind-Value` – Lets customers change the game's rating and immediately see the updated selection. 
+- `DiceRating` – Uses `Value` and `ValueChanged="HandleRatingChanged"` to save changes through the API.
 - Missing games – If no game matches the ID, displays a Game Not Found message and a link to the library. 
 - `NavigationManager` – Handles the Back to Game Library button by navigating to `/games`.
 - Allows games to be added to and removed from My Game Night.
+- Next Game button - finds the next available ID and allows navigation without reloading the browser.
 
 ### `GameNightState.cs`
 `GameNightState.cs` contains add/remove methods, duplicate prevention, totals and change notification.
@@ -142,6 +149,65 @@ having `Changed?.Invoke()` notify the subscribed components. Then `NavMenu.razor
 
 `NavMenu.razor` uses `IDisposable` to unsubscribe from `Changed` when the component is removed. My `Changed` event only 
 fires when a game is actually added or removed, not when someone attempts to add a duplicate.
+
+### `GameApiClient.cs`
+`GameApiClient.cs` handles communication with the REST API, including sending HTTP requests and receiving responses.
+In terms of communication with the REST API, it uses `HttpClient`. It uses four HTTP methods:
+1. GET
+2. POST
+3. PUT
+4. DELETE
+
+`GameApiClient` receives its `HttpClient` through dependency injection and uses `async`/`await` for API calls. 
+
+Keeping HTTP requests in one place makes it easier as if there are changes, then they only need to be made in one place.
+This makes it easier to maintain because the components focus on displaying information and handling user interactions, 
+rather than managing HTTP requests.
+
+### `AdminGames.razor`
+`AdminGames.razor` handles the administration interface (creating, editing and deleting games). It uses `GameApiClient`
+to retrieve games and send changes to the REST API. 
+
+The user is able to enter game information such as its name, player numbers and rating. I use `EditForm` with data 
+binding to enter and edit game information. 
+The form checks that any required fields are completed and that the values which are entered are valid. It ensures that
+maximum number of players cannot be lower than the minimum number of players, as well as ensuring that ratings are 
+between 1 and 6. My API also validates incoming data, even if someone sends a request without using the form.
+
+When the user clicks Edit, they have the ability to change the game's details. When the game is edited this way, the 
+updated information is sent to the API using a PUT request. If a person has clicked edit, but then decides or sees 
+that this is wrong, they  can click Cancel, which closes the editing form without saving the changes. 
+
+My application displays a confirmation message when someone clicks Delete. Before deleting a game, the user must 
+confirm the action. This helps to prevent accidental deletion. Any successful changes appear in the admin list 
+without needing to manually refresh the browser. If a deleted game is in the current user's Game Night, 
+then it is also removed from their selection, as they cannot have a game in Game Night if it is not in the Cafe's 
+collection. If a person has clicked delete, but then decides or sees that this is wrong, they 
+can click Cancel, which closes the deletion confirmation without deleting the game. 
+
+If an API request fails, the page displays an error message instead of crashing.
+
+### `KafeTerningkast.Api/Program.cs`
+`KafeTerningkast.Api/Program.cs` defines the minimal REST API endpoints and uses `GameCollection` to store games
+in memory. 
+
+| HTTP Method | Endpoint           | Purpose            | Status Codes  |
+|-------------|--------------------|--------------------|---------------|
+| GET         | `/api/games`       | Retrieve all games | 200           |
+| GET         | `/api/games/{id}`  | Retrieve one game  | 200, 404      |
+| POST        | `/api/games`       | Create a game      | 201, 400      |
+| PUT         | `/api/games/{id}`  | Update a game      | 204, 400, 404 |
+| DELETE      | `/api/games/{id}`  | Delete a game      | 204, 404      | 
+
+While the API is running, changes persist, however, when the API restarts they disappear. When it is started again,
+it starts with the original 12 games from `GameCollection`.
+
+### `KafeTerningkast.Shared`
+`KafeTerningkast.Shared` contains models shared between the Blazor web application and API. 
+
+Without a shared project, I might need to update the model separately in the Blazor application and the REST API.
+With `KafeTerningkast.Shared`, I only need to update the model once. This makes maintenance easier because changes
+only need to be made in one place.
 
 ### Navigation Components
 #### `NavMenu.razor`
@@ -161,19 +227,23 @@ Page Not Found message and provides a link back to the homepage. It is used for 
 cannot match the integer ID route.
 
 ### Summary
-| File               | Type                      | Main responsibility                                                                                                                      |
-|--------------------|---------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| Games.razor        | Blazor page/component     | Manages the game library and user interactions                                                                                           |
-| GameCard.razor     | Reusable Blazor component | Displays an individual game. Also provides navigation to game details and sends an event to the parent when Add to Game Night is clicked | 
-| BoardGame.cs       | C# model class            | Defines what information a board game contains                                                                                           |
-| GameCollection.cs  | C# data class             | Stores the collection of board games                                                                                                     | 
-| GameCard.razor.css | CSS stylesheet            | Controls the appearance of game cards                                                                                                    |
-| DiceRating.razor   | Reusable Blazor component | Displays ratings from 1–6 and notifies the parent of changes when editable.                                                              |
-| GameDetails.razor  | Blazor page/component     | Displays an individual game's details and allows its rating to be changed.                                                               |
-| NavMenu.razor      | Blazor layout component   | Provides navigation between the application's pages.                                                                                     |
-| GameNight.razor    | Blazor page/component     | Selected games, count, total playtime and removal functionality.                                                                         |
-| NotFound.razor     | Blazor page/component     | Displays a message and homepage link for unknown routes.                                                                                 |
-| GameNightState.cs  | C# state class            | Add/remove methods, duplicate prevention, totals and change notification.                                                                |
+| File                           | Type                      | Main responsibility                                                                                                                      |
+|--------------------------------|---------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| Games.razor                    | Blazor page/component     | Manages the game library and user interactions                                                                                           |
+| GameCard.razor                 | Reusable Blazor component | Displays an individual game. Also provides navigation to game details and sends an event to the parent when Add to Game Night is clicked | 
+| BoardGame.cs                   | C# model class            | Defines what information a board game contains                                                                                           |
+| GameCollection.cs              | C# data class             | Stores the collection of board games                                                                                                     | 
+| GameCard.razor.css             | CSS stylesheet            | Controls the appearance of game cards                                                                                                    |
+| DiceRating.razor               | Reusable Blazor component | Displays ratings from 1–6 and notifies the parent of changes when editable.                                                              |
+| GameDetails.razor              | Blazor page/component     | Displays an individual game's details and allows its rating to be changed.                                                               |
+| NavMenu.razor                  | Blazor layout component   | Provides navigation between the application's pages.                                                                                     |
+| GameNight.razor                | Blazor page/component     | Selected games, count, total playtime and removal functionality.                                                                         |
+| NotFound.razor                 | Blazor page/component     | Displays a message and homepage link for unknown routes.                                                                                 |
+| GameNightState.cs              | C# state class            | Add/remove methods, duplicate prevention, totals and change notification.                                                                |
+| GameApiClient.cs               | Service class             | Centralises HTTP communication with the REST API                                                                                         | 
+| AdminGames.razor               | Blazor page               | Provides the interface for creating, editing and deleting games                                                                          |
+| KafeTerningkast.Api/Program.cs | Minimal API               | Defines the REST API endpoints and handles requests                                                                                      |
+| KafeTerningkast.Shared         | Class library             | Contains models shared between the Blazor application and API                                                                            |
 
 ## Component Separation and Design Decisions
 ### Component Communication
@@ -191,10 +261,10 @@ updates the shared state and displays a confirmation message. We do not want the
 collection itself as we like to keep responsibilities separate.
 
 `DiceRating.razor` receives the current rating through `Value`. When a customer clicks a rating, it sends the new number 
-selected through `ValueChanged`. Then, through `@bind-Value` the parent updates the rating. `DiceRating.razor` should 
-not directly change its own parameter as the parent should be responsible for storing the current rating. `ValueChanged`
-allows the parent to receive the new rating and then update it, preventing the child and parent from having any 
-conflicting values.
+selected through `ValueChanged ` to call `HandleRatingChanged()`. Then, through `GameApi.UpdateGameAsync()` the new 
+rating is saved through the API. `DiceRating.razor` should not directly change its own parameter as the parent should 
+be responsible for storing the current rating. `ValueChanged`allows the parent to receive the new rating and then 
+update it, preventing the child and parent from having any conflicting values.
 
 ### Reusability and Maintainability
 In my application I have `GameCard` as its own component. This makes my application easier to reuse and maintain.
@@ -275,6 +345,44 @@ The following images are at approximately 375px.
 The following image is at approximately 1200px.
 ![Desktop game library.png](DesktopGameLibrary.png)
 
+### Component Lifecycle
+`Games.razor` uses `OnInitializedAsync()` because it retrieves the game collection when the library page is initialised. 
+`OnInitializedAsync()` runs when a component is first initialised. It does not automatically run again just because a 
+route parameter changes. 
+
+`GameDetails.razor` uses `OnParametersSetAsync()` because Blazor can use the same component. `OnParametersSetAsync()` 
+runs when the component receives its parameters, including when the ID changes. When someone is viewing `/games/1` but 
+they click Next Game, wanting to go to `/games/2`, Blazor can reuse the existing `GameDetails.razor` component. 
+`OnParametersSetAsync()` runs again because the `Id` parameter has changed. Then my application retrieves the new 
+game's details from the API. Without retrieving the new details, the page could continue displaying the previous game.
+
+### Rendering Mode
+I chose Interactive Server rendering for my Blazor application because it allows users to interact with the application.
+This includes clicking buttons, changing ratings and adding games to Game Night. 
+
+With Interactive Server, C# runs on the server, including my component event handlers. The browser communicates with the 
+server through a SignalR connection when users interact with the page. HTTP requests are sent, using `GameApiClient`, 
+from the Blazor server to the REST API. This method of rendering works best for my project, as I do not need to set
+up a separate WebAssembly frontend. 
+
+One disadvantage of Interactive Server is that it relies on an active connection between the browser and server for 
+users to interact with the application.
+
+### Error Handling
+In the components that communicate with the REST API, I use `try/catch` to handle API failures and display appropriate 
+error messages.
+
+| Situation                                                      | What the user sees                                     |
+|----------------------------------------------------------------|--------------------------------------------------------|
+| Games are still being retrieved                                | Loading message                                        |
+| API is unavailable                                             | Error message                                          |
+| API returns games, but none match the filters                  | No games found message                                 |
+| A game ID does not exist, e.g. `/games/9999`                   | Game Not Found message with a link to the Game Library |
+| An API request fails when creating, editing or deleting a game | Error message on the admin page                        |
+| API returns an empty game collection                           | Empty collection message                               |
+
+A failed rating update in `GameDetails.razor` displays an error and restores the previous rating. 
+
 ## Testing
 ### Task 1 
 | Test Case                     | Input                                                | Expected result                                                                                      | Actual result                                                     | Status |
@@ -320,6 +428,9 @@ The following image is at approximately 1200px.
 | Responsive layout                | Test Game Library at 375px and 1200px              | One column on mobile, two columns on desktop                                                                 | One column on mobile, two columns on desktop                         | Pass   |
 
 ## Known Limitations
-
+The admin page used in my Blazor web application does not currently require authentication, meaning anyone with access 
+to the application can create, edit or delete games. This would not be the case in a real-world application. In a 
+real-world application, authentication and authorisation would be needed to restrict the actions only to authorised 
+staff. 
 
 ## AI Usage and Reflection
