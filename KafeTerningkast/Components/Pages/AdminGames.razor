@@ -2,7 +2,9 @@
 @rendermode InteractiveServer
 @using KafeTerningkast.Shared.Models
 @using KafeTerningkast.Services
+@using KafeTerningkast.State
 @inject GameApiClient GameApi
+@inject GameNightState GameNight
 
 <PageTitle>Manage Games</PageTitle>
 
@@ -82,8 +84,31 @@ else
         <button type="button" @onclick="() => StartEditing(game.Id)">
             Edit
         </button>
+
+        <button type="button" @onclick="() => RequestDelete(game)">
+            Delete
+        </button>
         
         <p> </p>
+    }
+}
+
+@if (gameToDelete is not null)
+{
+    <h2>Delete confirmation</h2>
+    <p>Are you sure you want to delete @gameToDelete.Name? This action cannot be undone.</p>
+    
+    <button type="button" @onclick="CancelDelete">
+        Cancel
+    </button>
+    
+    <button type="button" @onclick="DeleteGame">
+        Yes, Delete
+    </button>
+    
+    @if (!string.IsNullOrEmpty(deleteErrorMessage))
+    {
+        <p>@deleteErrorMessage</p>
     }
 }
 
@@ -160,7 +185,11 @@ else
     
     private string editErrorMessage = "";
     
+    private string deleteErrorMessage = "";
+    
     private BoardGame? editingGame = null;
+
+    private BoardGame? gameToDelete = null;
 
     protected override async Task OnInitializedAsync()
     {
@@ -246,5 +275,41 @@ else
     private void CancelEditing()
     {
         editingGame = null;
+    }
+    
+    private void RequestDelete(BoardGame game)
+    {
+        deleteErrorMessage = "";
+        gameToDelete = game;
+    }
+    
+    private async Task DeleteGame()
+    {
+        if (gameToDelete is null)
+        {
+            return;
+        }
+
+        deleteErrorMessage = "";
+        
+        try
+        {
+            await GameApi.DeleteGameAsync(gameToDelete.Id);
+        
+            boardGames.RemoveAll(game => game.Id == gameToDelete.Id);
+            
+            GameNight.RemoveGame(gameToDelete.Id);
+            
+            gameToDelete = null;
+        }
+        catch (HttpRequestException)
+        {
+            deleteErrorMessage = "Could not delete game.";
+        }
+    }
+    
+    private void CancelDelete()
+    {
+        gameToDelete = null;
     }
 }

@@ -40,6 +40,11 @@ else
     
     <button @onclick="GoToGames">Back to Game Library</button>
     
+    @if (nextGameId is not null)
+    {
+        <button @onclick="GoToNextGame">Next Game</button>
+    }
+    
     @if (GameNight.ContainsGame(selectedGame.Id))
     {
         <p>Already selected.</p>
@@ -57,6 +62,8 @@ else
     public int Id { get; set; } 
     
     private BoardGame? selectedGame = null;
+
+    private int? nextGameId = null;
     
     private bool isLoading = true;
     
@@ -67,13 +74,27 @@ else
     protected override async Task OnParametersSetAsync()
     {
         selectedGame = null;
+        nextGameId = null;
         isLoading = true;
         errorMessage = "";
         ratingErrorMessage = "";
         
         try 
         {
-            selectedGame = await GameApi.GetGameByIdAsync(Id); 
+            selectedGame = await GameApi.GetGameByIdAsync(Id);
+
+            if (selectedGame is not null)
+            {
+                var games = await GameApi.GetGamesAsync() ?? new();
+
+                var nextGame = games
+                    .Where(game => game.Id > Id)
+                    .OrderBy(game => game.Id)
+                    .FirstOrDefault();
+
+                nextGameId = nextGame?.Id;
+
+            }
         }
         catch (HttpRequestException)
         {
@@ -109,6 +130,14 @@ else
         {
             selectedGame.Rating = previousRating;
             ratingErrorMessage = "Could not save the rating.";
+        }
+    }
+
+    private void GoToNextGame()
+    {
+        if (nextGameId is not null)
+        {
+            Navigation.NavigateTo($"/games/{nextGameId}");
         }
     }
 
