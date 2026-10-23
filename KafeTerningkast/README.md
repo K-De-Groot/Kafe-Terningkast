@@ -244,6 +244,8 @@ cannot match the integer ID route.
 | AdminGames.razor               | Blazor page               | Provides the interface for creating, editing and deleting games                                                                          |
 | KafeTerningkast.Api/Program.cs | Minimal API               | Defines the REST API endpoints and handles requests                                                                                      |
 | KafeTerningkast.Shared         | Class library             | Contains models shared between the Blazor application and API                                                                            |
+| Home.razor                     | Blazor page               | Displays the application's homepage                                                                                                      |
+| MainLayout.razor               | Layout component          | Provides the common layout and displays the active page through `@Body`                                                                  |
 
 ## Component Separation and Design Decisions
 ### Component Communication
@@ -261,9 +263,9 @@ updates the shared state and displays a confirmation message. We do not want the
 collection itself as we like to keep responsibilities separate.
 
 `DiceRating.razor` receives the current rating through `Value`. When a customer clicks a rating, it sends the new number 
-selected through `ValueChanged ` to call `HandleRatingChanged()`. Then, through `GameApi.UpdateGameAsync()` the new 
+selected through `ValueChanged` to call `HandleRatingChanged()`. Then, through `GameApi.UpdateGameAsync()` the new 
 rating is saved through the API. `DiceRating.razor` should not directly change its own parameter as the parent should 
-be responsible for storing the current rating. `ValueChanged`allows the parent to receive the new rating and then 
+be responsible for storing the current rating. `ValueChanged` allows the parent to receive the new rating and then 
 update it, preventing the child and parent from having any conflicting values.
 
 ### Reusability and Maintainability
@@ -456,6 +458,22 @@ A failed rating update in `GameDetails.razor` displays an error and restores the
 | Missing game details            | Navigate to `/games/9999`                                 | Game Not Found message and return link                   | Game Not Found message and return link displayed                 | Pass   |
 | POST valid game                 | Send POST request with valid game information             | HTTP 201 and new game created with an ID                 | HTTP 201 returned and game added to collection                   | Pass   |
 
+### Task 5 – Automated Tests
+I created a separate `KafeTerningkast.Tests` project using xUnit and bUnit to test the application's logic and 
+Blazor components.
+
+| Test                                                       | Purpose                                                                     | Result |
+|------------------------------------------------------------|-----------------------------------------------------------------------------|--------|
+| `AddGame_ShouldIncreaseCount`                              | Check that adding a game increases the Game Night count                     | Pass   |
+| `AddGame_ShouldPreventDuplicates`                          | Check that the same game cannot be added twice                              | Pass   |
+| `RemoveGame_ShouldDecreaseCount`                           | Check that removing a game decreases the count                              | Pass   |
+| `BoardGame_MaxPlayersBelowMinPlayers_ShouldFailValidation` | Check that invalid player numbers are rejected                              | Pass   |
+| `ClickingRating_ShouldInvokeValueChanged`                  | Check that DiceRating sends the correct selected value through ValueChanged | Pass   |
+
+All five automated tests passed. The tests cover normal behaviour and edge cases, including duplicate prevention and invalid player numbers.
+
+The tests can be run from Rider's Unit Tests window or with `dotnet test` from the solution directory.
+
 ## Task 5 - Design Documentation
 ### Page Overview
 | Route             | Page component      | Purpose                       |
@@ -517,10 +535,75 @@ flowchart TB
         E --> F --> G --> H
         C --> I
 ```
-
 - GameCard.razor uses EventCallback to notify Games.razor.
 - GameNightState stores the selected games and notifies NavMenu.razor when the collection changes.
 - The action updates the current user's session state, not the REST API.
+
+### Design Decisions
+#### Decision 1 – Sharing Game Night State
+In my Blazor web application, several pages and the navigation menu need access to the same Game Night selection. 
+One alternative for this which I considered is `EventCallback` with parameters. This passes the selected games 
+between components. This works well for parent-child communication, but it becomes complicated when there are several 
+unrelated pages which need the same data. A second alternative was Singleton. This makes the state accessible across
+components, however, Singleton would share users' Game Night selections. Another alternative is to use a scoped 
+state service. This would let components share a selection within the same Blazor circuit without sharing it with 
+every user.
+
+I chose `GameNightState` registered with `AddScoped()`. This was the approach I chose because several components need 
+access to the same Game Night selection, but each user should have their own selection. However, it does require 
+dependency injection and careful event subscription/unsubscription. The state is also not permanently stored because I
+am keeping it in memory without persistent storage.
+
+#### Decision 2 – Rendering Mode
+My application needs interactive features such as buttons, changing ratings and adding games to Game Night. Therefore,
+my application needs interactive rendering. 
+
+Alternative 1 is Interactive Server. C# code runs on the server, with browser interactions communicated through 
+SignalR. Alternative 2 is Interactive WebAssembly. C# code runs in the user's browser. I chose to use Interactive
+Server in my application. This was because it fits my existing server-side application and does not require setting up 
+a separate WebAssembly frontend. However, interactive features do depend on an active connection to the server, and the
+server handles the component logic.
+
+When someone clicks a rating button, the interaction is sent to the Blazor server, where my C# event handler runs. 
+`GameApiClient` then communicates with the REST API. If I had used Interactive WebAssembly, the interactive C# code runs
+in the browser, so API communication would originate instead from the browser.
+
+#### Decision 3 – Data Storage
+My Blazor web application needs somewhere to store the cafe's board game collection and the changes made through the
+API. Alternative 1 is in-memory storage using `GameCollection`. Alternative 2 is permanent storage in a database such 
+as SQL Server or SQLite. 
+
+I chose in-memory storage because it is simpler to implement and meets the assignment's requirements. `GameCollection`
+provides the original game data, while the API maintains the current collection in memory, including any changes made 
+through CRUD operations. However, changes disappear when the API restarts, and the approach is not suitable for 
+reliable permanent storage. 
+
+### Maintainability and Future Changes
+#### Example 1 – Adding a New Property
+Adding a `Publisher` property would be relatively easy because `BoardGame.cs` is in `KafeTerningkast.Shared`, so I do 
+not need separate model definitions for my Blazor application and REST API. However, although the model only needs 
+updating once, several UI components and the original game data would still need changing. I would also be required to 
+test that the new field displays and saves correctly.
+
+Here are the files I would need to consider updating if I added a Publisher property:
+
+| File                | What would change?                                     |
+|---------------------|--------------------------------------------------------|
+| `BoardGame.cs`      | Add the `Publisher` property once in the shared model. |
+| `GameCard.razor`    | Display the publisher on each game card.               | 
+| `GameDetails.razor` | Display the publisher on the individual game page.     |
+| `AdminGames.razor`  | Add a field so staff can enter or edit the publisher.  |
+| `GameCollection.cs` | Add publisher information to the original 12 games.    |
+
+#### Example 2 – Replacing In-Memory Storage with a Database
+Replacing the API's in-memory collection with a database such as SQLite or SQL Server would be relatively easy because
+the Blazor components already use `GameApiClient`, so they could continue using the same REST API endpoints. This
+means that keeping the frontend working would be easier. However, the API would need database connection logic, 
+queries or Entity Framework Core, and possibly also database migrations. This could require a significant amount of 
+work.
+
+A benefit of using a database is that games and changes would survive an API restart. The CRUD operations would need 
+to be tested again to confirm they work correctly with the database.
 
 ## Known Limitations
 The admin page used in my Blazor web application does not currently require authentication, meaning anyone with access 
@@ -528,4 +611,35 @@ to the application can create, edit or delete games. This would not be the case 
 real-world application, authentication and authorisation would be needed to restrict the actions only to authorised 
 staff. 
 
+The changes to games are lost when the API restarts because I use in-memory storage. For a real-world application, a 
+database might be more suitable if the changes would need to be saved.
+
+My `GameNightState` is temporary and so selections are associated with the current Blazor circuit. They are not 
+permanently stored. 
+
+My Blazor frontend depends on the REST API being available and accessible to retrieve or modify games.
+
 ## AI Usage and Reflection
+Throughout this assignment, I used ChatGPT as a learning and support tool. I used it to help me understand 
+concepts, troubleshoot problems, review my code and improve my documentation. I wanted to understand the code and write 
+it myself, so I used ChatGPT for guidance, explanations and feedback.
+
+AI helped me understand different aspects of Blazor and C#, including `EventCallback`, component parameters, dependency
+injection, scoped services, lifecycle methods, REST APIs and automated testing. When I was unsure how to approach 
+something, I asked for explanations and examples so I could work through the problem myself. 
+
+I also used AI when writing my README. It helped me organise my documentation and review my descriptions for technical 
+accuracy. AI provided examples for the Mermaid diagrams and helped me compile the manual testing table from the tests
+I had performed. 
+
+For Task 5, I wrote and ran the xUnit and bUnit tests in Rider, and checked that they passed. One problem I encountered 
+was using `Assert.False(false)` in a validation test. ChatGPT pointed out that this assertion would always pass, even if 
+the validation was incorrect. I changed the test to check the actual result returned by `Validator.TryValidateObject()`.
+
+I did not assume every AI suggestion was correct. I needed to check suggestions against my own implementation, make
+adjustments where necessary and test the results. AI examples did not match the exact names or structure of my code. 
+
+Using AI helped me understand unfamiliar concepts and made it easier to identify mistakes. However, I was still 
+responsible for implementing the application, choosing my design approaches, testing the functionality and 
+understanding the code I submitted. I found AI most useful when it explained why something worked rather than 
+simply providing an answer.
