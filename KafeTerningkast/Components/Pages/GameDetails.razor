@@ -9,6 +9,8 @@
 @inject GameApiClient GameApi
 
 
+<PageTitle>@(selectedGame?.Name ?? "Game Details")</PageTitle>
+
 @if (isLoading)
 {
     <p>Loading game...</p>
@@ -19,12 +21,14 @@ else if (!string.IsNullOrEmpty(errorMessage))
 }
 else if (selectedGame is null)
 {
-    <p>Game not found</p><a href="/games">Back to game library</a>
+    <h1>Game not found</h1>
+    <a href="/games">Back to game library</a>
 }
 else
 {
+    <h1>@selectedGame.Name</h1>
+    
     <p>Game ID: @selectedGame.Id</p>
-    <p>Name: @selectedGame.Name</p>
     <p>Category: @selectedGame.Category</p>
     <p>Minimum players: @selectedGame.MinPlayers</p>
     <p>Maximum players: @selectedGame.MaxPlayers</p>

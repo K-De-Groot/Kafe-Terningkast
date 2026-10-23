@@ -16,38 +16,38 @@
 
     <div class="form-grid">
         <div class="form-field">
-            <label>Name:</label>
-            <InputText @bind-Value="newGame.Name" />
+            <label for="create-name">Name:</label>
+            <InputText id="create-name" @bind-Value="newGame.Name" />
         </div>
 
         <div class="form-field">
-            <label>Minimum Players:</label>
-            <InputNumber @bind-Value="newGame.MinPlayers" />
+            <label for="create-min-players">Minimum Players:</label>
+            <InputNumber id="create-min-players" @bind-Value="newGame.MinPlayers" />
         </div>
         
         <div class="form-field">
-            <label>Maximum Players:</label>
-            <InputNumber @bind-Value="newGame.MaxPlayers" />
+            <label for="create-max-players">Maximum Players:</label>
+            <InputNumber id="create-max-players" @bind-Value="newGame.MaxPlayers" />
         </div>
                 
         <div class="form-field">
-            <label>Play time in minutes:</label>
-            <InputNumber @bind-Value="newGame.PlayTimeMinutes" />
+            <label for="create-play-time">Play time in minutes:</label>
+            <InputNumber id="create-play-time" @bind-Value="newGame.PlayTimeMinutes" />
         </div>
                 
         <div class="form-field">
-            <label>Category:</label>
-            <InputText @bind-Value="newGame.Category" />
+            <label for="create-category">Category:</label>
+            <InputText id="create-category" @bind-Value="newGame.Category" />
         </div>
                   
         <div class="form-field">
-            <label>Rating:</label>
-            <InputNumber @bind-Value="newGame.Rating" />
+            <label for="create-rating">Rating:</label>
+            <InputNumber id="create-rating" @bind-Value="newGame.Rating" />
         </div>
             
         <div class="form-field description-field">
-            <label>Description:</label>
-            <InputText @bind-Value="newGame.Description" />
+            <label for="create-description" >Description:</label>
+            <InputText id="create-description" @bind-Value="newGame.Description" />
         </div>
     </div>
         
@@ -57,6 +57,11 @@
 @if (!string.IsNullOrEmpty(createErrorMessage))
 {
     <p>@createErrorMessage</p>
+}
+
+@if (!string.IsNullOrEmpty(editErrorMessage))
+{
+    <p>@editErrorMessage</p>
 }
 
 @if (isLoading)
@@ -89,88 +94,82 @@ else
             Delete
         </button>
         
-        <p> </p>
-    }
-}
-
-@if (gameToDelete is not null)
-{
-    <h2>Delete confirmation</h2>
-    <p>Are you sure you want to delete @gameToDelete.Name? This action cannot be undone.</p>
+        @if (gameToDelete is not null && gameToDelete.Id == game.Id)
+        {
+            <h2>Delete confirmation</h2>
+            <p>Are you sure you want to delete @gameToDelete.Name? This action cannot be undone.</p>
     
-    <button type="button" @onclick="CancelDelete">
-        Cancel
-    </button>
+            <button type="button" @onclick="CancelDelete">
+                Cancel
+            </button>
     
-    <button type="button" @onclick="DeleteGame">
-        Yes, Delete
-    </button>
+            <button type="button" @onclick="DeleteGame">
+                Yes, Delete
+            </button>
     
-    @if (!string.IsNullOrEmpty(deleteErrorMessage))
-    {
-        <p>@deleteErrorMessage</p>
-    }
-}
-
-
-@if (!string.IsNullOrEmpty(editErrorMessage))
-{
-    <p>@editErrorMessage</p>
-}
-
-@if (editingGame is not null)
-{
-    <h2>Editing: @editingGame.Name</h2>
-
-    <EditForm @key="editingGame"
-              Model="@editingGame"
-              OnValidSubmit="SaveGame"
-              FormName="edit-game">
-
-        <DataAnnotationsValidator />
-        <ValidationSummary />
-
-        <div class="form-grid">
-            <div class="form-field">
-                <label>Name:</label>
-                <InputText @bind-Value="editingGame.Name" />
-            </div>
-
-            <div class="form-field">
-                <label>Minimum Players:</label>
-                <InputNumber @bind-Value="editingGame.MinPlayers" />
-            </div>
+            @if (!string.IsNullOrEmpty(deleteErrorMessage))
+            {
+                <p>@deleteErrorMessage</p>
+            }
+        }
         
-            <div class="form-field">
-                <label>Maximum Players:</label>
-                <InputNumber @bind-Value="editingGame.MaxPlayers" />
-            </div>
-                
-            <div class="form-field">
-                <label>Play time in minutes:</label>
-                <InputNumber @bind-Value="editingGame.PlayTimeMinutes" />
-            </div>
-                
-            <div class="form-field">
-                <label>Category:</label>
-                <InputText @bind-Value="editingGame.Category" />
-            </div>
-                  
-            <div class="form-field">
-                <label>Rating:</label>
-                <InputNumber @bind-Value="editingGame.Rating" />
-            </div>
+        @if (editingGame is not null && editingGame.Id == game.Id)
+        {
+            <h2>Editing: @editingGame.Name</h2>
+
+            <EditForm @key="editingGame"
+                      Model="@editingGame"
+                      OnValidSubmit="SaveGame"
+                      FormName="edit-game">
+
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label for="edit-name">Name:</label>
+                        <InputText id="edit-name" @bind-Value="editingGame.Name" />
+                    </div>
+
+                <div class="form-field">
+                    <label for="edit-min-players">Minimum Players:</label>
+                    <InputNumber id="edit-min-players" @bind-Value="editingGame.MinPlayers" />
+                </div>
             
-            <div class="form-field description-field">
-                <label>Description:</label>
-                <InputText @bind-Value="editingGame.Description" />
+                <div class="form-field">
+                    <label for="edit-max-players">Maximum Players:</label>
+                    <InputNumber id="edit-max-players" @bind-Value="editingGame.MaxPlayers" />
+                </div>
+                    
+                <div class="form-field">
+                    <label for="edit-play-time">Play time in minutes:</label>
+                    <InputNumber id="edit-play-time" @bind-Value="editingGame.PlayTimeMinutes" />
+                </div>
+                
+                <div class="form-field">
+                    <label for="edit-category">Category:</label>
+                    <InputText id="edit-category" @bind-Value="editingGame.Category" />
+                </div>
+                      
+                <div class="form-field">
+                    <label for="edit-rating">Rating:</label>
+                    <InputNumber id="edit-rating" @bind-Value="editingGame.Rating" />
+                </div>
+                
+                <div class="form-field description-field">
+                    <label for="edit-description">Description:</label>
+                    <InputText id="edit-description" @bind-Value="editingGame.Description" />
+                </div>
             </div>
-        </div>
 
-        <button type="submit">Save Changes</button>
-        <button type="button" @onclick="CancelEditing">Cancel</button>
+            <button type="submit">Save Changes</button>
+            <button type="button" @onclick="CancelEditing">Cancel</button>
 
-    </EditForm>
+        </EditForm>
+        }
+        
+        <hr />
+    }
 }
 
 @code
@@ -180,13 +179,13 @@ else
     private bool isLoading = true;
 
     private string errorMessage = "";
-    
+
     private string createErrorMessage = "";
-    
+
     private string editErrorMessage = "";
-    
+
     private string deleteErrorMessage = "";
-    
+
     private BoardGame? editingGame = null;
 
     private BoardGame? gameToDelete = null;
@@ -206,17 +205,17 @@ else
             isLoading = false;
         }
     }
-    
+
     private BoardGame newGame = new();
 
     private async Task CreateGame()
     {
         createErrorMessage = "";
-        
+
         try
         {
             var createdGame = await GameApi.CreateGameAsync(newGame);
-            
+
             if (createdGame is not null)
             {
                 boardGames.Add(createdGame);
@@ -228,16 +227,17 @@ else
             createErrorMessage = "Could not create game.";
         }
     }
-    
+
     private async Task StartEditing(int id)
     {
+        gameToDelete = null;
         editErrorMessage = "";
         editingGame = null;
-        
+
         try
         {
             editingGame = await GameApi.GetGameByIdAsync(id);
-            
+
             if (editingGame is null)
             {
                 editErrorMessage = "Game not found.";
@@ -248,7 +248,7 @@ else
             editErrorMessage = "Could not edit game.";
         }
     }
-    
+
     private async Task SaveGame()
     {
         if (editingGame is null)
@@ -257,11 +257,11 @@ else
         }
 
         editErrorMessage = "";
-        
+
         try
         {
             await GameApi.UpdateGameAsync(editingGame.Id, editingGame);
-        
+
             boardGames = await GameApi.GetGamesAsync() ?? new();
 
             editingGame = null;
@@ -271,18 +271,19 @@ else
             editErrorMessage = "Could not save changes.";
         }
     }
-    
+
     private void CancelEditing()
     {
         editingGame = null;
     }
-    
+
     private void RequestDelete(BoardGame game)
     {
+        editingGame = null;
         deleteErrorMessage = "";
         gameToDelete = game;
     }
-    
+
     private async Task DeleteGame()
     {
         if (gameToDelete is null)
@@ -291,15 +292,15 @@ else
         }
 
         deleteErrorMessage = "";
-        
+
         try
         {
             await GameApi.DeleteGameAsync(gameToDelete.Id);
-        
+
             boardGames.RemoveAll(game => game.Id == gameToDelete.Id);
-            
+
             GameNight.RemoveGame(gameToDelete.Id);
-            
+
             gameToDelete = null;
         }
         catch (HttpRequestException)
@@ -307,7 +308,7 @@ else
             deleteErrorMessage = "Could not delete game.";
         }
     }
-    
+
     private void CancelDelete()
     {
         gameToDelete = null;

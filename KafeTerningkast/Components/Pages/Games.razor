@@ -11,9 +11,15 @@
 
 <h1>Game Library</h1>
 
-<input @bind:event="oninput" @bind="searchText" type="text" placeholder="Search for a game" />
+<label for="gameSearch">Search games:</label>
+<input id="gameSearch"
+       @bind:event="oninput"
+       @bind="searchText"
+       type="text"
+       placeholder="Search for a game" />
 
-<select @bind="numberOfPlayers">
+<label for="playerCount">Number of players:</label>
+<select id="playerCount" @bind="numberOfPlayers">
     <option>All Players</option>
     <option>1</option>
     <option>2</option>
@@ -108,6 +114,10 @@ else
 
             selectedGame = randomGame;
         }
+        else
+        {
+            selectedGame = null;
+        }   
     }
 
     private IEnumerable<BoardGame> FilterGames()
