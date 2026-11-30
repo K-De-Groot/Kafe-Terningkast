@@ -31,3 +31,6 @@ Thumbs.db
 .env
 .env.*
 appsettings.Development.local.json
+
+# Coursework submission video
+/Video/
