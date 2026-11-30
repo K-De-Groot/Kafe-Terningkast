@@ -85,10 +85,9 @@ and automated testing.
 The game library adapts to smaller screen sizes using CSS Grid
 and media queries.
 
-<p>
-  <img src="docs/screenshots/mobile-library-1.png" alt="Mobile game library" width="300">
-  <img src="docs/screenshots/mobile-library-2.png" alt="Mobile navigation and game library" width="300">
-</p>
+![Mobile game library](docs/screenshots/mobile-library-1.png)
+
+![Mobile navigation and game library](docs/screenshots/mobile-library-2.png)
 
 
 ## Solution Architecture
