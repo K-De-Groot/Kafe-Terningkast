@@ -86,9 +86,9 @@ and automated testing.
 The game library adapts to smaller screen sizes using CSS Grid
 and media queries.
 
-| Mobile Game Library                                           | Mobile Navigation                                                            |
-|---------------------------------------------------------------|------------------------------------------------------------------------------|
-| ![Mobile game library](docs/screenshots/mobile-library-1.png) | ![Mobile navigation and game library](docs/screenshots/mobile-library-2.png) |
+| Mobile Game Library                                           | Mobile Game Card                                           |
+|---------------------------------------------------------------|------------------------------------------------------------|
+| ![Mobile game library](docs/screenshots/mobile-library-1.png) | ![Mobile game card](docs/screenshots/mobile-library-2.png) |
 
 ## Solution Architecture
 The solution is divided into four projects to separate
